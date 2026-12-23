@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html data-page-node-id="I33LSNnmEPoUG3Ghnj35qz" lang="zh-CN">
+<head data-page-node-id="YagFo3o7wLVgOV0af9KJgl">
+<script data-page-node-id="k29jX9wqsTMU5juAslqCvH" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="sTApCV1Nycd7OM1icSfTf5" charset="UTF-8">
+<meta data-page-node-id="MwTr7gHX4akevPgMWMKveT" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="lZ603DKv2KPCxbVsMy2LrQ" data-pnid-children="7w22DVFMlwnL8ypJt0WULM">MV 歌词字幕特效 · 复刻</title>
+<style data-page-node-id="jf5ywMGHMwJTHdGHMVVehY" data-pnid-children="GswOguFnzm3Rd6iH4ddCUC">
+  :root{
+    --bg:#0e0f11; --panel:#17191d; --panel2:#1d2026; --line:rgba(255,255,255,.08);
+    --text:#f2ede6; --muted:#9a958d; --accent:#ffcf8f; --accent2:#ff9d6c;
+    --ok:#8fe3a8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 700px at 12% -10%, rgba(255,176,110,.10), transparent 60%),
+      radial-gradient(900px 700px at 100% 0%, rgba(150,170,255,.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:26px;line-height:1.25;margin:0;font-weight:700;letter-spacing:.01em}
+  h1 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+  .tagline{color:var(--muted);font-size:13px;line-height:1.7;margin-top:8px;max-width:640px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11px;letter-spacing:.06em;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.02)}
+  .badge.hot{color:#1a1208;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;font-weight:700}
+
+  .layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:30px;align-items:start}
+  @media (max-width:900px){ .layout{grid-template-columns:1fr} .left{position:static!important} }
+
+  /* ---------- stage ---------- */
+  .left{position:sticky;top:18px}
+  .phone{
+    position:relative;width:100%;border-radius:26px;overflow:hidden;background:#000;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08), 0 0 0 6px #141518;
+  }
+  .phone .aspect{position:relative;width:100%;aspect-ratio:9/16;background:#e9dfd6}
+  .phone canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  .phone.orig video{display:block}
+  .phone.orig canvas{display:none}
+  .stage-tag{position:absolute;left:12px;top:12px;z-index:3;font-size:11px;letter-spacing:.08em;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(6px);display:none}
+  .phone.orig .stage-tag{display:block}
+
+  .transport{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+  .row{display:flex;align-items:center;gap:10px}
+  .play{
+    width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1b1208;font-size:15px;font-weight:800;
+    display:grid;place-items:center;transition:transform .12s ease;
+  }
+  .play:active{transform:scale(.94)}
+  .time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--text);min-width:86px}
+  .time span{color:var(--muted)}
+  .ghost{
+    background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--line);border-radius:99px;
+    font-size:12px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .ghost:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+  .ghost.on{color:#1b1208;background:var(--accent);border-color:transparent;font-weight:700}
+  input[type=range]{width:100%;accent-color:#ffbd7a;margin:12px 0 2px;height:18px}
+  .seg{display:flex;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:99px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 9px;border-radius:99px;cursor:pointer}
+  .seg button.on{background:rgba(255,207,143,.18);color:var(--accent)}
+  .hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+
+  /* ---------- right panels ---------- */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+  .card h2 .no{font-size:11px;color:var(--accent);border:1px solid rgba(255,207,143,.35);border-radius:6px;padding:2px 6px;font-weight:600}
+  .lead{font-size:13.5px;line-height:1.85;color:#d8d2c9;margin:0}
+  .lead b{color:var(--accent);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+  .eff{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+  .eff .t{font-size:12.5px;font-weight:700;margin-bottom:6px;color:#fff;display:flex;gap:7px;align-items:center}
+  .eff .t i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+  .eff p{margin:0;font-size:12px;line-height:1.75;color:var(--muted)}
+  .eff p b{color:#e8e2d9;font-weight:600}
+
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  th{color:var(--muted);font-weight:500;white-space:nowrap;width:92px}
+  td{color:#e4ded5;line-height:1.6}
+  td code,li code,p code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;color:#ffe1b8}
+  ol.steps{margin:0;padding-left:20px;font-size:12.5px;line-height:1.9;color:#d5cfc6}
+  ol.steps li::marker{color:var(--accent);font-weight:700}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+  .pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(143,227,168,.12);color:var(--ok);margin-right:4px}
+
+  /* ---------- timeline ---------- */
+  .tl{position:relative;height:50px;margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .tl .seg-item{position:absolute;top:0;bottom:0;border-right:1px solid rgba(0,0,0,.35);font-size:9px;color:rgba(255,255,255,.55);padding:16px 3px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:rgba(255,255,255,.028)}
+  .tl .flash{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.9}
+  .tl .flash::after{content:"闪白";position:absolute;top:2px;left:3px;font-size:8px;color:#fff;white-space:nowrap}
+  .tl .playhead{position:absolute;top:0;bottom:0;width:1.5px;background:var(--accent);box-shadow:0 0 8px var(--accent);pointer-events:none}
+
+  /* ---------- render-only mode ---------- */
+  body.render{background:#000;margin:0}
+  body.render .wrap{padding:0;max-width:none}
+  body.render header.top, body.render .right, body.render .transport, body.render .stage-tag{display:none!important}
+  body.render .layout{display:block}
+  body.render .left{position:static;width:576px}
+  body.render .phone{width:576px;height:1024px;border-radius:0;box-shadow:none;background:#000}
+  body.render .phone .aspect{aspect-ratio:auto;width:576px;height:1024px}
+  body.render .phone canvas{width:576px;height:1024px}
+</style>
+</head>
+<body data-page-node-id="AeEthrB4FvYGnPxQsAjIvx">
+<div data-page-node-id="GbN90hO9HEXfQ5b5cA7Ya0" class="wrap">
+  <header data-page-node-id="Xs4vqMIaChvAkzGOqSg9wd" class="top">
+    <div data-page-node-id="AbPmdFQTdLjOvFk1ghlXL7">
+      <div data-page-node-id="5bB5DNl35A018SenjfZqfw" class="kicker" id="kicker"><!--pnid:vSqh3z6UkkbOTio1yS4oSn-->Lyric Subtitle FX · Replica</div>
+      <h1 data-page-node-id="TCGjCtrBzy5E1nqKFivLDw"><span data-page-node-id="iy6lUD4q1LrXheIHlAGQe9" id="h1title"><!--pnid:emJsOGfKzP7jG9YRfPDDWW-->MV 歌词字幕特效</span><small data-page-node-id="S8M4TzspXLDe9Zes6IMCiK" id="h1sub"><!--pnid:bip8sSbIMirjhpeLmn7mwX-->576×1024 · 24fps</small></h1>
+      <div data-page-node-id="Cv9cEsEaQs22KfBL3bjR1P" class="tagline"><!--pnid:unKjr4ucpHvfLelXkmapN1-->一句一行、主句放大、上下句缩小的滚动歌词栈 + 纯白超粗黑体 + 柔和投影 + 两处闪白转场 + 缩放模糊开幕 / 黑场淡出。右边是拆解与参数，左边是可逐帧复现的复刻版。</div>
+    </div>
+    <div data-page-node-id="5ZDoxCn96cxvYTRCSMT1n3" class="badges">
+      <span data-page-node-id="P1oYuBkZoX9JFy9jKe7Vun" class="badge hot"><!--pnid:EYGEK0ChogsFjyVjbuD7ht-->已复刻</span>
+      <span data-page-node-id="Ivsez9H1OoBDPrASdktkpO" class="badge"><!--pnid:cQGVVxG7jxT33RIO9IvsT3-->Canvas 逐帧</span>
+      <span data-page-node-id="yc3JJi2YJrxBmfpSyugdyw" class="badge"><!--pnid:uv8ILig6nGlV4Q1Kwlh6dl-->原声对时</span>
+      <span data-page-node-id="7tJEjKvhNwJ1dfTjrq0jjc" class="badge"><!--pnid:yXddcCFFa3hmeME68RSiAo-->阿里妈妈数黑体 Bold</span>
+    </div>
+  </header>
+
+  <div data-page-node-id="6gY7MkUsoQgnOCmkDmcUfl" class="layout">
+    <!--pnid:5JCMDpNaVJ0wPHCDAbw6bP--><!-- LEFT: stage -->
+    <div data-page-node-id="ojaSir1FDD5uEEiRHlo6rp" class="left">
+      <div data-page-node-id="H9xSv5iRjF5YoyYday7qOF" class="phone" id="phone">
+        <div data-page-node-id="H7HUVi7nb2WnZONv705Uck" class="aspect">
+          <canvas data-page-node-id="E6l2GnssyoqLwCqDYiYifJ" height="2048" id="stage" width="1152"></canvas>
+          <video data-page-node-id="F7sfqIVDxbqFwZ6m9LdUDz" id="origVideo" muted playsinline preload="metadata" src="original.mp4"></video>
+          <div data-page-node-id="0HPhJip5ZB6WLGwgypP7Uw" class="stage-tag"><!--pnid:T7ZUmmO1Ups7kw9c1K4IDk-->原片对照（无音频，点播放由复刻音轨对时）</div>
+        </div>
+      </div>
+
+      <div data-page-node-id="OKCapnRHrCu1834XoYssEF" class="transport">
+        <div data-page-node-id="76LQcRypPOvRZ3RoZbiUQg" class="row">
+          <button data-page-node-id="QsxwBr04DRb2zJid5WFwPM" class="play" id="playBtn" title="播放 / 暂停"><!--pnid:S2eFOOqQsTzFftE2E8MRkS-->▶</button>
+          <div data-page-node-id="857Bddg92poFGUkx5pX0sJ" class="time"><b data-page-node-id="YftukWmZEh7l7DERARQ3HX" id="tCur"><!--pnid:7zBnUnEQzd1MFcQZVkRhKw-->0:00.00</b> <span data-page-node-id="U0eq6G72CBJ2mgtKX62PIC"><!--pnid:YIoUs847P9cJ82khsUBZha-->/ <span data-page-node-id="LqbgiMckmbi2UQECsWQB6S" id="tDur"><!--pnid:aK08DkwMKiHfmWgbi3eNMk-->0:24.33</span></span></div>
+          <div data-page-node-id="WQIQ9jlOucbaVfLhxaZAKH" style="flex:1"></div>
+          <div data-page-node-id="Svb7dE9bubrKO5XIfkUn3z" class="seg" id="speedSeg">
+            <button data-page-node-id="C8hNNmvpIqrIYwdDNIQTU8" data-v="0.25"><!--pnid:CDIfZlK4CmQZIcw1X9mGNK-->0.25×</button>
+            <button data-page-node-id="triZdDbolXEq3NugjVa4zL" data-v="0.5"><!--pnid:0KWSSNOjUOp84KMwg2S7KK-->0.5×</button>
+            <button data-page-node-id="23uNdIMJlfSZl2yadAEsEs" class="on" data-v="1"><!--pnid:d9hQhKPnyte35LAExawZzw-->1×</button>
+          </div>
+        </div>
+        <input data-page-node-id="wj6zDU5gOdIe5aEtD6iudu" id="seek" max="24.33" min="0" step="0.001" type="range" value="0">
+        <div data-page-node-id="mRDpXU9Cb2aP6TIucPrIMt" class="row" style="flex-wrap:wrap; gap:8px">
+          <button data-page-node-id="46cQLKDwgnTr4dvxIlJz4t" class="ghost" id="btnReplay"><!--pnid:56BlMjRep1EfLD1hkjAQ2v-->↺ 重播</button>
+          <button data-page-node-id="yfRm8DBwyNBDBP0otiIFlB" class="ghost" data-t="2.42" id="btnJumpA"><!--pnid:G5DrnaYPUjy2CsjqZaktte-->跳到切换点 2.42s</button>
+          <button data-page-node-id="Nj76RjwgKrdD9tv533IvQT" class="ghost" data-t="3.50" id="btnJumpF"><!--pnid:stl6e5XczhIbUW6Oqyv2V1-->跳到闪白 3.50s</button>
+          <button data-page-node-id="tUiJ3R0h5feNcFalKsteYu" class="ghost" id="btnGuides"><!--pnid:CTlKXOWOr2gwCrcTGWI4jX-->显示参考线</button>
+          <button data-page-node-id="kL5LnucrH0xceoVc2K5yQe" class="ghost" id="btnOrig"><!--pnid:j7TOD0nvwWpgWGmfV6oIct-->原片对照</button>
+        </div>
+        <div data-page-node-id="NrY75r2iXsap0BeEGr97il" class="hint" id="hint"><!--pnid:3Wo9Xg5G0spJxzdhdfFt0l-->播放时由 <code data-page-node-id="1lf0peClLpLVWd5Vr77Vd5" data-pnid-children="FNHrJQhJoRhI7HtwZJqbT4">audio.m4a</code><!--pnid:eeqBSqrcsavz5L3hSYbr7Z-->（原片音轨）驱动时间；0.25× 慢放可看清 0.375s 的滚动过渡。弹窗拦截自动播放时，直接再点一次 ▶。</div>
+
+        <div data-page-node-id="D3NfeK7xy9LVIZ1vuomPZ0" class="tl" id="tl">
+          <div data-page-node-id="xrTxHvqF477r1QfaoQXdED" class="playhead" id="playhead" style="left:0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!--pnid:qyODTHGXVArx3cXc3IN8xt--><!-- RIGHT: analysis -->
+    <div data-page-node-id="9piTPXdecfPHxYknbB9dHJ" class="right">
+      <div data-page-node-id="OTeE09GjPaY6xuem7xY7jk" class="card">
+        <h2 data-page-node-id="K99Ead6MbKQhlaXVAGcgHj"><span data-page-node-id="Ubb5PhwwhsqZHQlwpbB0iH" class="no"><!--pnid:1NFm0h2wXCc6U4Jn769dv7-->01</span><!--pnid:X7ECiB777wpI8pD4UYoEVR-->一句话结论</h2>
+        <p data-page-node-id="bpXLQ8V8XGwQ9ury2K12PY" class="lead"><!--pnid:xcxjWeWVC3yEXN8w9qRVoU-->这不是逐字 K 歌染色，而是剪映里典型的<b data-page-node-id="zwfMneFLUiiSTEkpPMrrjy"><!--pnid:zePoLLPO24oCSw2wbobT67-->「多行歌词滚动」字幕模板</b><!--pnid:vPZFE7pMHY2ZwXYJsN6j2g-->：把一整句歌词按字数切成 4–7 字的短行，竖排成栈；<b data-page-node-id="TJsUSefQ2VoAefrjV0aKbf"><!--pnid:r6vAUkPSrr2WtsUALNlnWS-->当前行放大到 1.85 倍</b><!--pnid:01fZx2xZQvrTCqveiQCNNL-->，上下各留 1–2 行缩小的“透视”句；每换一句，整栈上移一格（0.375s ease-out），同时做缩放、轻微景深模糊与底部淡入。字体是纯白超粗几何黑体（最接近「阿里妈妈数黑体 Bold」）压紧字距，加一层柔和黑色投影保证在浅色毛衣上也清晰。视频级还叠了<b data-page-node-id="PLo0C7HkI0a319oakZuAN5"><!--pnid:u4CdgLhxtrybtNUZlmyXpD-->两处闪白转场</b><!--pnid:gvDVHrqjttEAUdO1L7JGYF-->、<b data-page-node-id="SyfJNBQvs1GJ3c35r5NceH"><!--pnid:8OdNGxYxE3sxaF7MchUo92-->缩放+模糊开幕</b><!--pnid:tp9g14khGeL964sIn1CUWy-->、<b data-page-node-id="LIZSfZUT9R9KEVJ6YBPnDC"><!--pnid:kShwWIlLx8t4uJJEUX36lX-->黑场淡出</b><!--pnid:9vWK6rTy7covMHjW9QhP8e-->，以及左下角 CD 圆片、右上角气泡两枚贴纸。</p>
+      </div>
+
+      <div data-page-node-id="pGiWpQkz3WX0sVEZWHEkUY" class="card">
+        <h2 data-page-node-id="VF8aB3n6SdBec4C9Ug3cOw"><span data-page-node-id="dThDnT0a1XE0IXm7Pkf8tQ" class="no"><!--pnid:SxmbVjqGwt3mOmQpLP6WXv-->02</span><!--pnid:hixR3HWiVxSxVliLpjle1S-->逐项拆解（从实测帧反推）</h2>
+        <div data-page-node-id="fpnG2U7q5NVR70GZxs27pu" class="grid2">
+          <div data-page-node-id="e7GOrnGgiIzzhYJJnncFRA" class="eff"><div data-page-node-id="ZtZku7tC6qHmtdycKEzVqQ" class="t"><i data-page-node-id="AX6kWx14yCjwdPCQgKL1ru"></i><!--pnid:zRXRxUtVeVehJrIaWHpjsN-->字体与排版</div><p data-page-node-id="lgBhWVkrcH7Ri95Nwk3pUd"><!--pnid:ZvungChMPOSP8eq4UGHiWe-->超粗、方切角、字面大的几何黑体；<b data-page-node-id="oaTvYdBTGnfnJY0Jl6nbiY"><!--pnid:Y8sOLdNNH6Bnonv9chC6lA-->纯白 #FFF</b><!--pnid:GP6dDC6gEfzPhSuico6152-->，无描边、无渐变。字距压得很紧（约 −0.1em，字几乎相贴），主行字高 44px / 字距 43px，对应字号约 <b data-page-node-id="ja0WHsBetIo5AmFwIlRyAi"><!--pnid:KLUgqV0AjnsZT2QSlEYbRV-->48px</b><!--pnid:uRFtOL44GaFcYsbcVJCGan-->。左对齐，左边距约 <b data-page-node-id="b71Rqo0egcHK5TBc7nfckH"><!--pnid:OTrrE5OiivGsnuQbjJ8Gxy-->56px</b><!--pnid:j1h0yrqtZZbeFA8oB2cEsy-->。</p></div>
+          <div data-page-node-id="jEUiNqlDBBbCtYn8AV4i5V" class="eff"><div data-page-node-id="e05UnYbHClQ0oRFJLmOacB" class="t"><i data-page-node-id="TFuBRzue0HZQC7Z0xecp7r"></i><!--pnid:5unvsVFLIa4Gb1yn4Sy18x-->阴影（关键可读性）</div><p data-page-node-id="nI6soWGRQpuRz0vKe4cDtT"><!--pnid:FWKER2ignY2Ih2OBSSxDyK-->不是描边，是<b data-page-node-id="Bt3rdBvPATVbG5MsS9C0Pm"><!--pnid:3DA9988zH5bEqz6uuukvKr-->柔和的黑色 drop-shadow</b><!--pnid:DYseDPSmWt6s7vTJLesNek-->：向下 2–3px、模糊 3–4px、峰值约 60% 黑；字边缘另有一圈很淡的暗边。浅色毛衣上白字全靠它“浮”起来，且亮部仍是纯 255 白。</p></div>
+          <div data-page-node-id="EtA9PydsJcwDmbtL3FwSAu" class="eff"><div data-page-node-id="GlVsxqDrw3fO9m932H7mKo" class="t"><i data-page-node-id="XQS7kVniseWjGBOJhYcnHx"></i><!--pnid:DN7qtj0SSixfkOrvNIjg61-->四行歌词栈</div><p data-page-node-id="RqPLfUa0n3hSrzjszdYK5U"><!--pnid:SwKBswhuXQpLJhswPmPyZq-->固定槽位、中心间距 <b data-page-node-id="iGgn9vFaK7NmNqNW2zwIws"><!--pnid:WP6LFaHP8MTQoIv61wMtaQ-->69.5px</b><!--pnid:qA5zFHJ8BacFJw9Wvu9eOw-->：上一行（y≈723）→ 当前行（y≈793）→ 下一行（y≈862）→ 下下行（y≈932）。当前行 1.0×，其余约 <b data-page-node-id="jLDSxAenq5d71QtFNSXIVx"><!--pnid:KLqYB1l2FxUq2yxVNAVJTo-->0.545×</b><!--pnid:sXNumCuAKGH0HBcdipDLp5-->（26px）；越靠外越轻微高斯模糊（0.55→1.25px）模拟景深，最下一行淡入。</p></div>
+          <div data-page-node-id="OywPHUUfL8xA2vB6THExGN" class="eff"><div data-page-node-id="WliSnrld8kbHtFxW3ku3OK" class="t"><i data-page-node-id="9e75MJDkblyEqfOpjSSk0v"></i><!--pnid:1RY3uZdLq28XLEhGTNNUO5-->切换动画</div><p data-page-node-id="Rqjrs9ZwjGyE0sDCJMAYM6"><!--pnid:ykSYJi7bteQlqVcRrIp5te-->换句时整栈上移一格：旧主行缩到 0.545× 并上移、变虚；原下一行放大到 1.0× 并上移到位；底部新句从 y≈1001 滑入并 0→0.92 淡入。时长实测 <b data-page-node-id="gMQC1UY2SRZ0nTnQmBpRPJ"><!--pnid:H8kfZfJoitH0wMIx6dvsCJ-->0.375s</b><!--pnid:sgdLdV0b4lrXn87ByAJL4X-->，<b data-page-node-id="efCjmscZNfp6agCKkS19OP"><!--pnid:L9FQGvccnG4zcpzWWvY4Zo-->ease-out（二次/三次）</b><!--pnid:6lTUAnQ7lyQqGywsByq9nl-->，无回弹。</p></div>
+          <div data-page-node-id="92AuvTB2XuCuJsYtsB8mWZ" class="eff"><div data-page-node-id="wUp4G472Vb5r4Tm8GhFptw" class="t"><i data-page-node-id="A7P9Z2iKBkuQaD7uxQE2js"></i><!--pnid:XMCxktHoFsijGB4vE65zG7-->闪白转场（只盖背景）</div><p data-page-node-id="aetMEdffcK4ziJyBJYqc7i"><!--pnid:9jLY2DogiGXyEiLi5sUsNK-->共 2 次：<b data-page-node-id="ouOHvq3nODOstK3w1Dw67L"><!--pnid:7zFwSAgUlmx3PP5JfDYvsJ-->3.54–3.79s</b><!--pnid:Y2XQ9DpCelYpTrgE7eXsp8--> 峰值不透明度≈0.51、<b data-page-node-id="OkzslYH3WO07wJRQ4kOLEV"><!--pnid:4UMfAojS0DkCyWcsVLmHNU-->5.08–5.42s</b><!--pnid:hbJy0grGoeu8iun7L7MU1P--> 峰值≈0.455；上升 2–3 帧、回落 5–6 帧。峰值帧里字幕阴影并没有被抬亮那么多，说明<b data-page-node-id="NsyukIsktpo7iYEahvQr4x"><!--pnid:vo80fSFNCayPcVOHIdvNIV-->闪白在字幕层之下</b><!--pnid:j1CCWnNKagafQKeqhMN9aG-->，字幕始终压在最上层。</p></div>
+          <div data-page-node-id="1RPsZdP6qBaDlc1hjEAsyM" class="eff"><div data-page-node-id="UO5HtPGeFU4gGzH8NAAx7z" class="t"><i data-page-node-id="iN7yOVg8EcrQQxaEiQ2GwL"></i><!--pnid:5MKDneJnEMs9YTNEDoESS5-->开场 / 结尾 / 贴纸</div><p data-page-node-id="mPI1A2SU5U95DBn98MfrjR"><!--pnid:vGrT8psH4Oz8kK17SHYRgL-->开场 0→约 0.55s：整帧（含字幕）从约 1.4× + 强模糊抽回到 1×，像剪映“开幕”；结尾 23.8s 起 0.42s 淡到全黑。左下角是旋转的虹彩 CD 圆片，右上角 5 个半透明气泡贴纸。</p></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="Iq3XnuCeEYZgEPC2yXLfU0" class="card">
+        <h2 data-page-node-id="Vf4Tjp8Jtqr26cHFoUZBP9"><span data-page-node-id="qoMIZEXSqkhPuCIQJt1On7" class="no"><!--pnid:te4FCHkDLPJu0csoyIbTBq-->03</span><!--pnid:6cwQpko2IIQWdxlRahZhwV-->关键参数表（按 576×1024 实测）</h2>
+        <table data-page-node-id="f8yo5H7IC1ELC99hXM9kjd">
+          <tr data-page-node-id="JakXnkdFvKPOOQzagpGkBv"><th data-page-node-id="9j2pLS3ULvkNnzf33p3j9R"><!--pnid:KemV1MN4NBasUPGHUV0ALX-->主行字号</th><td data-page-node-id="u917XKLEocuGNHEPpYE9Qe"><!--pnid:JpAAn00ggfGv3wME1ot72z-->48px（字高 44px），字距 43.4px，白色 <code data-page-node-id="zsqcrT3BbK6tRSWVtBnx2J" data-pnid-children="ktKHTieNih1soeMYTo1UBE">#FFFFFF</code><!--pnid:T1YP7UYP0c9GMn9joYMD1R-->，左起 x=56</td></tr>
+          <tr data-page-node-id="Zo5z3SWHsLan5JAQOLjza0"><th data-page-node-id="qhlR7aruZuJlNA1y70bSSN"><!--pnid:WN2Ar3Nyb1gsAPlms4IzGf-->辅行字号</th><td data-page-node-id="V7cl1YyOErTWtvTHmKBuWX"><!--pnid:F0DeiXRASKJinKkZjx8EDA-->26.2px（0.545×），字距约 24px，同级槽位不随句长变化</td></tr>
+          <tr data-page-node-id="4JwUhcSUUXrkJz6yZiz5vV"><th data-page-node-id="cPxXuaUrtQluuh2GTl4ifr"><!--pnid:hCgxWaTQFQxq8RL4ZAo2nA-->槽位中心</th><td data-page-node-id="ClnqK1vj5qAtl5vWXYaZvd"><!--pnid:jd1CuklNDzwZgbw80KM2jB-->上一行 723.5 / 主行 793 / 下一行 862.5 / 下下行 932，间距 69.5px</td></tr>
+          <tr data-page-node-id="9VwJCf2kljajb8vberJlwT"><th data-page-node-id="KIMC4mliKGDqNyy1LFiRuO"><!--pnid:EklWiuKbPA1Pil8MvbYlTO-->景深模糊</th><td data-page-node-id="FhRoPj6Asp9rdssjUKFgTL"><!--pnid:PJuTRejLO0MGNAuOGJVSbu-->上一行 1.2px / 主行 0 / 下一行 0.55px / 下下行 0.9px（CSS px）</td></tr>
+          <tr data-page-node-id="6QhrWPVvcQkXX7jr7uGfQ1"><th data-page-node-id="Im0qMudw6WE19xXLHxNUjQ"><!--pnid:OQ3RoMB66qhJOVaC1KpwgF-->投影</th><td data-page-node-id="lmlbktQ9etfKmrPHZJFFA2"><!--pnid:4H0PSG7s8XAgd3WII8w2WU-->主行 <code data-page-node-id="RIfv3UrnQRWOLj4O2wGUjk" data-pnid-children="uyub23DzBuY9eu4mR47XYd">0 2.6px 4px rgba(0,0,0,.60)</code><!--pnid:7t21JHRSGYBtcxcLlRYIrA-->；辅行 <code data-page-node-id="N52bSEmnIFMOBR0BLgBnjy" data-pnid-children="LPVIeBwLpKAbwIkT7D6Qph">0 1.3px 2.2px rgba(0,0,0,.55)</code></td></tr>
+          <tr data-page-node-id="dLNUbm5Ne9WTZNjoXJLsl2"><th data-page-node-id="l2Rc027LQEfNMpwquWZXRx"><!--pnid:bGVyDZjnb8xm0vnyLftpdx-->切换时长</th><td data-page-node-id="cELqLKFniDULLe1XVVrVne"><!--pnid:kHgdGaRrZPcQk7yyk87oWB-->0.375s，ease-out（<code data-page-node-id="efTO3NqsgT9rdc5o4eWuoU" data-pnid-children="gH29St3ZWIQDPYH022Co6u">1-(1-p)²</code><!--pnid:7pTi7i2OojmnQtflVkvX1S-->），无回弹、无逐字染色</td></tr>
+          <tr data-page-node-id="fB02pocTMBkbSTdG9Nn8Sl"><th data-page-node-id="YcT4GvqLps6J0MwGmoyt5v"><!--pnid:xR8ART90k7v3W3sMaTjXqn-->闪白 1 / 2</th><td data-page-node-id="v5Dr53lIDaBRy8dlJVS0eM"><!--pnid:VIm4iPVCoIik2Cv5CXtjpC-->3.54s→3.79s（峰值 α .51）/ 5.08s→5.42s（峰值 α .455），白场在字层下</td></tr>
+          <tr data-page-node-id="A7xuBK0FyfjwKcbxOhKqjm"><th data-page-node-id="vAXZX7i0H71WcG9FE3oZPV"><!--pnid:DTBatLe7ewmepKVbQ78Qv9-->开场</th><td data-page-node-id="bkZh44K5xX2ivlCGtQVDlx"><!--pnid:Y3lzrQMwk3Xp9f2Hz20v0k-->0→0.55s：zoom 1.38→1.0，blur 11px→0，ease-out-cubic</td></tr>
+          <tr data-page-node-id="JrC22CCz4HSKotfSimryC5"><th data-page-node-id="SLmLPtePcxTG8rxvtEuxrS"><!--pnid:jBzmFG5auT1LDOdZBaB1kA-->退场</th><td data-page-node-id="RuSOHNwavKFHpeWKTqjfei"><!--pnid:HKGF2dEcfzC0SkOfbsm2Qv-->23.75→24.20s：整帧淡黑（smoothstep）</td></tr>
+          <tr data-page-node-id="IYZ0QUH5KdiqtYksALNb7r"><th data-page-node-id="wH573VBueYCI7Y9j6NV8nZ"><!--pnid:UTng3olJQ2e1YBLQz9FMX8-->字体</th><td data-page-node-id="x4XROgU17QKUOBu5kaD3wM"><!--pnid:S2gItKtTojfLg6WBX45qkP-->开源「阿里妈妈数黑体 Bold」（AlimamaShuHeiTi-Bold.ttf，免费商用，已随包附上；附 DouyinSansBold 备选）</td></tr>
+        </table>
+      </div>
+
+      <div data-page-node-id="MXKXWVlsJGqZGG4B7SjajS" class="card">
+        <h2 data-page-node-id="VoAK48pEvpeivxtl3XkwLT"><span data-page-node-id="aZGIRf5GMXGTRW4Tjcngou" class="no"><!--pnid:CDd83IUQTNGy2aXR6gGISu-->04</span><!--pnid:gQmSJes0uAPlSRctswq7cy-->在剪映 / PR 里怎么复原</h2>
+        <ol data-page-node-id="ZkPM7CEzv6JFZl0qpwMPN4" class="steps">
+          <li data-page-node-id="uIdO3V7WukGRHXu8u7lsS9"><b data-page-node-id="9qR0VquRftPO8izpqQRLZS"><!--pnid:4ICNGj2Z8U3q6CSraDA9Fa-->字幕切行：</b><!--pnid:LABRPwAinwfKUrKbNbJ1bB-->按 4–7 字把歌词切成短行（原片就是机械切行，会出现「不愿白日梦醒可 / 会再走近」这种跨词断句）。每行单独一个文本层，或用「歌词识别」后手动分行。</li>
+          <li data-page-node-id="W8bhM92AoHRmwz1Vl3qD0s"><b data-page-node-id="XnGFkyF72kIVpDfEmmqU3u"><!--pnid:jMXzv8XfhGDngsi3QrQaGV-->字体样式：</b><!--pnid:06GDS9HHdDMff4bw0mXwiR-->字体选「阿里妈妈数黑体 / 抖音美好体」这类特粗标题体；颜色纯白；字间距拉到 <b data-page-node-id="uJYHk8E3rDKE2hbQgRabZ7"><!--pnid:tY0izUBQWLdBu9VivXrghS-->−8 ~ −10</b><!--pnid:SjJh2QMMdXFWr5nm9p7hXH-->（很紧）；阴影开大：不透明度约 70%、模糊 10–14、距离 4–6、角度 90°；描边 0。</li>
+          <li data-page-node-id="9CpEoq9a0Orvcxm5qyyeQX"><b data-page-node-id="YaeZ76pFaDwyfunY1W0Elo"><!--pnid:Dvz5RLsR43JjNYfN280FGQ-->做成栈：</b><!--pnid:VLgXSqGL1jrcdmUHVGVBNK-->同一时间只显示 4 行，主行字号 100%，其余 54%；主行位置固定居中偏下（y≈77.5%），其余行中心间距约 69px 上下排开；副行加一点点「模糊」特效。</li>
+          <li data-page-node-id="jI9jzVGPyRVHCzTzc2wUdW"><b data-page-node-id="Q8eK26d4nDKMsP6KQNuEKx"><!--pnid:DSQrkPJQoZUbrCC71yLVFG-->切换：</b><!--pnid:i2NicPaIfX15S0IAYbuFGK-->对每句做 0.35–0.4s 关键帧：旧主行 Y 上移 69px、缩放 100%→54%、模糊 0→8；新主行 Y 上移 69px、缩放 54%→100%、模糊 8→0；底部新行从下一格滑入并 0→90% 透明度。缓动选「缓出」，不要回弹。</li>
+          <li data-page-node-id="9gElai9eCTkbYB73CbVmHi"><b data-page-node-id="mTr5fNa3P5DU2DbOCK2SIu"><!--pnid:8SjIroOjqfMkCmc6HpinvC-->转场：</b><!--pnid:JVFPhAWbfVeDxrTtfhoHS4-->在 3.54s 和 5.12s 的剪辑点加「闪白」（白场时长调到约 0.2–0.3s，强度 60–70%）；闪白层要压在字幕轨道<b data-page-node-id="9rAdfALaguZvgki1yf0iOi"><!--pnid:pr24Q2nUwtrPf4SQm6Mfxa-->下面</b><!--pnid:KSZmCDoDaLz88xf0fHgkNm-->。</li>
+          <li data-page-node-id="MT88hll4OmsfmRLN3fLPro"><b data-page-node-id="s53d1mbrUcXNBWQMv854G8"><!--pnid:pdxtQx57mV2fa14p4k3Uit-->头尾：</b><!--pnid:L8bNaXuKfil68AuUsEUfs6-->片头加「开幕/放大模糊」0.5s；片尾加 0.4s「渐隐到黑」；左下角放 CD/唱片贴纸，右上角放气泡贴纸。</li>
+          <li data-page-node-id="tBO6xhuTbz8TsFmxkVqVMh"><b data-page-node-id="C8AuZwcCqoXKI3r3hIIKrp"><!--pnid:Ei5EbCP7VTnomqJnJvYcWy-->卡点：</b><!--pnid:WK07dSWHDxJCV7hOPrrkIl-->每次换句都落在人声句头（原片句长 1.2–2.7s 不等，跟唱词走）。</li>
+        </ol>
+        <div data-page-node-id="jzBaAtI6Xcpif7GiucLuGB" class="note"><span data-page-node-id="aanTs5h064kUO2gS0VcHwp" class="pill"><!--pnid:wNYbytd3nAi3brW3JtRCqq-->本页即复刻</span><!--pnid:HwqmVPmRuOoUGy2EErHoZq-->Canvas 按上表参数逐帧重画：背景为抽象奶油色人像光斑（避开原片肖像），歌词、动画、闪白、开场、退场、贴纸全部按实测参数还原；右上「原片对照」可切到原视频核对节奏。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="Qpyr2xWOIhsIgwIA59oGiv" src="config.js"></script>
+<script data-page-node-id="syq6wojespw9M2kTF8gtnv" data-pnid-children="xetwOfWBugLU5U5i5tOzuO">
+/* =========================================================
+   歌词字幕特效 —— Canvas 实测参数复刻（可配置模板，见 scripts/lyric_effect.py）
+   设计坐标系：576 × 1024（原视频 576×1024 @24fps）
+   ========================================================= */
+/* 可配置项：同目录 config.js 里写 window.LYRIC_CFG = {...} 即可覆盖（scaffold 自动生成） */
+const CFG = Object.assign({
+  W:576, H:1024, S:2, DUR:24.332993,
+  title:'MV 歌词字幕特效 · 复刻', h1:'MV 歌词字幕特效', subtitle:'576×1024 · 24fps',
+  kicker:'Lyric Subtitle FX · Replica',
+  /* 歌词（按原片机械切行原样抄录） */
+  LINES:[
+    "若是我等等等", "继续等盼盼", "盼你转身", "不愿白日梦醒可",
+    "会再走近", "等夜夜夜泪水一", "滴滴在心", "你送我刺骨的人",
+    "就让你退退退", "为旧友", "厌厌厌到负婚", "不念旧别"
+  ],
+  /* 新主行开始切换的时间点（秒，实测帧号换算） */
+  SWITCH:[0, 2.417, 3.833, 5.958, 8.458, 10.250, 12.750, 14.583, 17.250, 19.750, 21.083, 23.167],
+  TRANS_DUR:0.375,
+  /* 闪白关键帧：[t, alpha] —— 由全帧平均亮度反推；没有就留 [] */
+  FLASH1:[[3.458,0],[3.500,.20],[3.542,.51],[3.583,.51],[3.625,.46],[3.667,.41],[3.708,.35],[3.750,.14],[3.792,.02],[3.833,0]],
+  FLASH2:[[5.042,0],[5.083,.11],[5.125,.28],[5.167,.455],[5.208,.456],[5.250,.35],[5.292,.29],[5.333,.15],[5.375,.03],[5.417,0]],
+  /* 字体与排版（实测值） */
+  FONT_FAMILY:'ShuHei', FONT_PATH:'fonts/AlimamaShuHeiTi-Bold.ttf',
+  X_LEFT:56, BASE_SIZE:47.5, ADV_TARGET:44.2, X_SQUEEZE:0.93,
+  BASE_Y:796, PITCH:69.5
+}, (typeof window!=='undefined' && window.LYRIC_CFG) || {});
+const W=CFG.W, H=CFG.H, S=CFG.S;
+const DUR=CFG.DUR;
+const LINES=CFG.LINES, SWITCH=CFG.SWITCH, TRANS_DUR=CFG.TRANS_DUR;
+const FLASH1=CFG.FLASH1||[], FLASH2=CFG.FLASH2||[];
+document.title=CFG.title;
+(function(){ const h=document.getElementById('h1title'); if(h&&CFG.h1) h.textContent=CFG.h1;
+  const k=document.getElementById('kicker'); if(k&&CFG.kicker) k.textContent=CFG.kicker;
+  const sub=document.getElementById('h1sub'); if(sub&&CFG.subtitle) sub.textContent=CFG.subtitle; })();
+window.__CFG=CFG;
+
+/* ---------- 工具 ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,e)=>a+(b-a)*e;
+function keyAlpha(t,kf){
+  if(!kf||kf.length<2) return 0;
+  if(t<=kf[0][0]||t>=kf[kf.length-1][0]) return 0;
+  for(let i=1;i<kf.length;i++){
+    if(t<=kf[i][0]){
+      const [t0,a0]=kf[i-1], [t1,a1]=kf[i];
+      const p=(t-t0)/(t1-t0||1);
+      return lerp(a0,a1,p);
+    }
+  }
+  return 0;
+}
+
+/* ---------- 槽位参数（s = 相对主行的槽位：-1 上一行，0 主行，1/2 下两行） ---------- */
+function slotProps(s){
+  // 槽位中心 y（按实测字墨框微调：主行 796，上一行 723.5，下两行 858.5 / 928）
+  const k=CFG.PITCH/69.5;
+  const cyMap={'-1':CFG.BASE_Y-72.5*k, '0':CFG.BASE_Y, '1':CFG.BASE_Y+62.5*k, '2':CFG.BASE_Y+132*k};
+  const cy = (s in cyMap) ? cyMap[s] : CFG.BASE_Y + s*CFG.PITCH;
+  // shB / shY 为设备像素（canvas 的 shadow 参数不受 CTM 缩放影响）：显示值 × 2
+  const o={cy, scale:0.545, alpha:0, blur:0.9, shB:3.8, shY:2.4};
+  if(s<=-2)      { o.scale=0.50; o.alpha=0;    o.blur=1.7; }
+  else if(s===-1){ o.alpha=0.86; o.blur=1.15; o.shB=3.2; o.shY=1.8; }
+  else if(s===0) { o.scale=1.0;  o.alpha=1.0;  o.blur=0.0;  o.shB=8.0; o.shY=4.8; }
+  else if(s===1) { o.alpha=0.98; o.blur=0.62; o.shB=3.6; o.shY=2.0; }
+  else if(s===2) { o.alpha=0.86; o.blur=0.85; o.shB=3.0; o.shY=1.6; }
+  else if(s===3) { o.alpha=0.0;  o.blur=1.45; }
+  else           { o.scale=0.50; o.alpha=0;    o.blur=1.65; }
+  return o;
+}
+function lerpProps(a,b,e){
+  const o={};
+  for(const k of ['cy','scale','alpha','blur','shB','shY']) o[k]=lerp(a[k],b[k],e);
+  return o;
+}
+
+/* 当前时间每行歌词的渲染属性 */
+function lyricStates(t){
+  let k=0;
+  for(let i=1;i<SWITCH.length;i++){ if(t>=SWITCH[i]) k=i; }
+  let e=1;
+  if(k>0){
+    const p=clamp((t-SWITCH[k])/TRANS_DUR,0,1);
+    e=1-(1-p)*(1-p);          // easeOutQuad
+  }
+  const list=[];
+  for(let j=0;j<LINES.length;j++){
+    if(k===0){
+      const p=slotProps(j);
+      list.push({text:LINES[j], ...p});
+    }else{
+      const a=slotProps(j-(k-1)), b=slotProps(j-k);
+      list.push({text:LINES[j], ...lerpProps(a,b,e)});
+    }
+  }
+  return {k, e, list};
+}
+
+/* ---------- 背景：抽象奶油色人像光斑（三套构图，对应两次切镜） ---------- */
+const BG_VARIANTS=[
+  { cx:288, cy:512, zoom:1.04, phase:0.0,
+    hair:{x:200,y:-10,r:380}, face:{x:330,y:300,r:310}, light:{x:476,y:120,r:230}, sweater:{x:280,y:905,r:520},
+    warm:0.95, bokeh:[[452,148,46],[70,300,26],[500,470,34],[40,790,52],[420,930,40]] },
+  { cx:288, cy:512, zoom:1.07, phase:1.7,
+    hair:{x:150,y:-20,r:400}, face:{x:386,y:280,r:300}, light:{x:524,y:90,r:210}, sweater:{x:266,y:930,r:540},
+    warm:1.05, bokeh:[[470,120,38],[96,236,30],[506,520,30],[60,868,44],[430,880,36]] },
+  { cx:288, cy:512, zoom:1.05, phase:3.1,
+    hair:{x:250,y:-30,r:400}, face:{x:318,y:320,r:320}, light:{x:74,y:146,r:200}, sweater:{x:300,y:885,r:500},
+    warm:0.90, bokeh:[[430,180,44],[120,330,28],[520,430,32],[80,740,48],[400,950,42]] }
+];
+function bgIndexOf(t){ return t<3.60 ? 0 : (t<5.17 ? 1 : 2); }
+
+function drawBackground(ctx,t){
+  const v=BG_VARIANTS[bgIndexOf(t)];
+  const drift=1 + 0.012*Math.sin(t*0.45+v.phase);
+  ctx.save();
+  // 基础底色（覆盖超采样后的 overscan）
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#e6dbd0'); g.addColorStop(.45,'#e0d3c6'); g.addColorStop(1,'#d5c5b7');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // 镜头轻漂移
+  ctx.translate(v.cx, v.cy);
+  ctx.scale(v.zoom*drift, v.zoom*drift);
+  ctx.rotate(Math.sin(t*0.23+v.phase)*0.004);
+  ctx.translate(-v.cx, -v.cy);
+
+  // 头发暗部
+  let rg=ctx.createRadialGradient(v.hair.x,v.hair.y,v.hair.r*0.18, v.hair.x,v.hair.y,v.hair.r);
+  rg.addColorStop(0,'rgba(22,15,14,.96)'); rg.addColorStop(.55,'rgba(30,21,19,.88)');
+  rg.addColorStop(.82,'rgba(46,34,30,.48)'); rg.addColorStop(1,'rgba(60,45,40,0)');
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(v.hair.x,v.hair.y,v.hair.r,0,7); ctx.fill();
+  // 两侧垂发（暗色块压低画面中间调，贴近原片）
+  for(const [lx,ly,lr,la] of [[v.hair.x-210,v.hair.y+230,150,.55],[v.hair.x+225,v.hair.y+200,140,.5]]){
+    const lg=ctx.createRadialGradient(lx,ly,20,lx,ly,lr);
+    lg.addColorStop(0,`rgba(30,21,19,${la})`); lg.addColorStop(.7,`rgba(36,26,23,${la*0.55})`); lg.addColorStop(1,'rgba(40,28,24,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lr,0,7); ctx.fill();
+  }
+  // 发丝高光
+  ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle='#d8b8a8'; ctx.lineWidth=7; ctx.lineCap='round';
+  for(let i=0;i<5;i++){
+    ctx.beginPath();
+    ctx.moveTo(v.hair.x-56+i*30, v.hair.y+36+i*6);
+    ctx.quadraticCurveTo(v.hair.x-20+i*26, v.hair.y+130+i*10, v.hair.x+38+i*22, v.hair.y+170+i*8);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 脸部/肤色暖光
+  rg=ctx.createRadialGradient(v.face.x,v.face.y,20, v.face.x,v.face.y,v.face.r);
+  rg.addColorStop(0,`rgba(255,216,192,${0.68*v.warm})`);
+  rg.addColorStop(.5,`rgba(246,206,184,${0.40*v.warm})`);
+  rg.addColorStop(1,'rgba(240,200,180,0)');
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(v.face.x,v.face.y,v.face.r,0,7); ctx.fill();
+
+  // 顶部亮窗光
+  rg=ctx.createRadialGradient(v.light.x,v.light.y,10, v.light.x,v.light.y,v.light.r);
+  rg.addColorStop(0,'rgba(255,249,236,.82)'); rg.addColorStop(.6,'rgba(255,244,228,.34)'); rg.addColorStop(1,'rgba(255,244,228,0)');
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(v.light.x,v.light.y,v.light.r,0,7); ctx.fill();
+
+  // 下半部白毛衣的柔光团
+  rg=ctx.createRadialGradient(v.sweater.x,v.sweater.y,60, v.sweater.x,v.sweater.y,v.sweater.r);
+  rg.addColorStop(0,'rgba(255,252,247,.95)'); rg.addColorStop(.55,'rgba(250,243,236,.72)'); rg.addColorStop(1,'rgba(245,236,228,0)');
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(v.sweater.x,v.sweater.y,v.sweater.r,0,7); ctx.fill();
+
+  // 毛衣纹理（斜向细针织线，只在 y>560 区域）
+  ctx.save(); ctx.beginPath(); ctx.rect(-200,560,1000,H-400); ctx.clip();
+  ctx.lineWidth=4;
+  for(let x=-900;x<1500;x+=17){
+    ctx.strokeStyle='rgba(255,255,255,.035)';
+    ctx.beginPath(); ctx.moveTo(x,560); ctx.lineTo(x+300,H); ctx.stroke();
+    ctx.strokeStyle='rgba(120,92,76,.035)';
+    ctx.beginPath(); ctx.moveTo(x+7,560); ctx.lineTo(x+307,H); ctx.stroke();
+  }
+  // 褶皱暗影
+  ctx.globalAlpha=1;
+  rg=ctx.createRadialGradient(120,760,10,120,760,260);
+  rg.addColorStop(0,'rgba(120,92,72,.16)'); rg.addColorStop(1,'rgba(120,92,72,0)');
+  ctx.fillStyle=rg; ctx.fillRect(-100,500,700,600);
+  ctx.restore();
+
+  // 暗角
+  rg=ctx.createRadialGradient(W/2,H/2,H*0.28, W/2,H/2,H*0.78);
+  rg.addColorStop(0,'rgba(60,40,30,0)'); rg.addColorStop(1,'rgba(60,40,30,.26)');
+  ctx.fillStyle=rg; ctx.fillRect(-100,-100,W+200,H+200);
+
+  // 整体压暗一点（贴近原片测得的中间调）
+  ctx.fillStyle='rgba(96,66,48,.10)'; ctx.fillRect(-100,-100,W+200,H+200);
+
+  // 背景光斑
+  for(const [bx,by,br] of v.bokeh){
+    rg=ctx.createRadialGradient(bx,by,1, bx,by,br);
+    rg.addColorStop(0,'rgba(255,252,244,.55)'); rg.addColorStop(.7,'rgba(255,246,232,.22)'); rg.addColorStop(1,'rgba(255,246,232,0)');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill();
+  }
+  ctx.restore();
+
+  // 胶片颗粒（确定性伪随机点）
+  ctx.save(); ctx.globalAlpha=.045;
+  for(let i=0;i<420;i++){
+    const n=Math.sin(i*12.9898 + Math.floor(t*24)*78.233)*43758.5453;
+    const n2=Math.sin(i*4.1414 + Math.floor(t*24)*11.7)*24634.6345;
+    const x=(n-Math.floor(n))*W, y=(n2-Math.floor(n2))*H;
+    ctx.fillStyle=(i%2)?'#fff':'#5a4638';
+    ctx.fillRect(x,y,1.4,1.4);
+  }
+  ctx.restore();
+}
+
+/* ---------- 闪白（在字幕层之下） ---------- */
+function drawFlash(ctx,t){
+  const a=Math.max(keyAlpha(t,FLASH1), keyAlpha(t,FLASH2));
+  if(a>0.002){
+    ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+}
+
+/* ---------- 贴纸：左下 CD 圆片 + 右上气泡簇 ---------- */
+function drawDecor(ctx,t){
+  // CD 圆片
+  const cx=46, cy=991, r=28;
+  ctx.save();
+  // 柔光晕
+  let rg=ctx.createRadialGradient(cx,cy,r*0.8, cx,cy,r*2.1);
+  rg.addColorStop(0,'rgba(255,255,255,.30)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,r*2.1,0,7); ctx.fill();
+  // 盘体
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.clip();
+  ctx.fillStyle='rgba(255,255,255,.14)'; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  const ang=t*1.15;
+  try{
+    const cg=ctx.createConicGradient(ang, cx, cy);
+    cg.addColorStop(0,'rgba(255,255,255,.62)');
+    cg.addColorStop(.14,'rgba(255,230,240,.36)');
+    cg.addColorStop(.30,'rgba(224,240,255,.38)');
+    cg.addColorStop(.46,'rgba(255,250,226,.38)');
+    cg.addColorStop(.62,'rgba(236,228,255,.34)');
+    cg.addColorStop(.78,'rgba(224,246,240,.36)');
+    cg.addColorStop(1,'rgba(255,255,255,.62)');
+    ctx.fillStyle=cg; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  }catch(e){}
+  // 内圈/孔
+  ctx.strokeStyle='rgba(255,255,255,.62)'; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.arc(cx,cy,r-2.5,0,7); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.62,0,7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.16,0,7); ctx.stroke();
+  // 高光弧
+  ctx.strokeStyle='rgba(255,255,255,.62)'; ctx.lineWidth=2.6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.84, -2.5+ang*0.3, -1.55+ang*0.3); ctx.stroke();
+  ctx.restore();
+
+  // 气泡簇（右上，位置取自原片）
+  const bub=[[510,46,9],[530,54,7],[543,43,8],[556,54,7],[552,78,9]];
+  ctx.save();
+  for(const [bx,by,br] of bub){
+    const rg2=ctx.createRadialGradient(bx-br*0.3,by-br*0.35,1, bx,by,br);
+    rg2.addColorStop(0,'rgba(255,255,255,.42)'); rg2.addColorStop(.55,'rgba(255,255,255,.07)'); rg2.addColorStop(.9,'rgba(255,255,255,.22)'); rg2.addColorStop(1,'rgba(255,255,255,.58)');
+    ctx.fillStyle=rg2; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.0; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(bx,by,br*0.62,-2.4,-1.5); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- 歌词层 ---------- */
+const X_LEFT=CFG.X_LEFT, BASE_SIZE=CFG.BASE_SIZE, ADV_TARGET=CFG.ADV_TARGET, X_SQUEEZE=CFG.X_SQUEEZE;
+const ADV_LOCAL=ADV_TARGET/X_SQUEEZE;
+function drawLyricLine(ctx, text, p){
+  if(p.alpha<=0.004) return;
+  ctx.save();
+  ctx.globalAlpha=clamp(p.alpha,0,1);
+  const xbear = 2 + clamp((p.scale-0.545)/0.455,0,1)*4;   // 大字号左侧留白补偿，使字墨左缘对齐 x=64
+  ctx.translate(X_LEFT+xbear, p.cy);
+  ctx.scale(p.scale*X_SQUEEZE, p.scale);
+  ctx.font=`${BASE_SIZE}px ${CFG.FONT_FAMILY}, "AlimamaShuHeiTi", "DouyinSans", sans-serif`;
+  ctx.textBaseline='middle';
+  ctx.textAlign='left';
+  ctx.fillStyle='#ffffff';
+  // 投影：canvas 的 shadow 参数是设备像素、不受 CTM 影响，已按 ×2 预置
+  ctx.shadowColor='rgba(0,0,0,0.78)';
+  ctx.shadowBlur=p.shB;
+  ctx.shadowOffsetY=p.shY;
+  ctx.shadowOffsetX=0;
+  if(p.blur>0.03){
+    ctx.filter=`blur(${(p.blur/p.scale).toFixed(2)}px)`;
+  }
+  for(let i=0;i<text.length;i++){
+    ctx.fillText(text[i], i*ADV_LOCAL, 0);
+  }
+  ctx.restore();
+}
+function drawLyrics(ctx,t){
+  const {k, list}=lyricStates(t);
+  // 先画非主行（从远到近），最后画主行，避免阴影盖住白字
+  for(let j=0;j<list.length;j++){ if(j!==k) drawLyricLine(ctx, list[j].text, list[j]); }
+  drawLyricLine(ctx, list[k].text, list[k]);
+}
+
+/* ---------- 舞台合成 ---------- */
+const stage=document.getElementById('stage');
+const ctx=stage.getContext('2d');
+const scene=document.createElement('canvas'); scene.width=W*S; scene.height=H*S;
+const sctx=scene.getContext('2d');
+
+function drawScene(t){
+  sctx.setTransform(S,0,0,S,0,0);
+  sctx.clearRect(0,0,W,H);
+  drawBackground(sctx,t);
+  drawFlash(sctx,t);
+  drawDecor(sctx,t);
+  drawLyrics(sctx,t);
+}
+let showGuides=false;
+function drawGuides(c,t){
+  const st=lyricStates(t);
+  c.save();
+  c.setTransform(S,0,0,S,0,0);
+  c.lineWidth=0.7; c.strokeStyle='rgba(0,180,255,.85)'; c.setLineDash([4,3]);
+  [CFG.BASE_Y-72.5,CFG.BASE_Y-3,CFG.BASE_Y+66.5,CFG.BASE_Y+136].forEach((y,i)=>{
+    c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke();
+    c.fillStyle='rgba(0,170,255,.95)'; c.font='10px monospace'; c.setLineDash([]);
+    c.fillText(['slot -1','slot 0 (active 48px)','slot +1','slot +2'][i], 4, y-3);
+    c.setLineDash([4,3]);
+  });
+  c.strokeStyle='rgba(255,80,80,.9)';
+  c.beginPath(); c.moveTo(X_LEFT,0); c.lineTo(X_LEFT,H); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle='rgba(255,80,80,.95)'; c.font='10px monospace'; c.fillText('x='+CFG.X_LEFT, X_LEFT+3, 14);
+  c.fillStyle='rgba(255,255,255,.62)'; c.font='11px monospace';
+  c.fillText(`t=${t.toFixed(2)}s   active#${st.k+1}   e=${st.e.toFixed(2)}`, 10, H-12);
+  c.restore();
+}
+
+function render(t){
+  drawScene(t);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,stage.width,stage.height);
+
+  // 开场：整体 zoom + 模糊（剪映“开幕”）
+  const op=clamp(t/0.55,0,1);
+  const oe=1-Math.pow(1-op,3);
+  const zoom=1+0.30*(1-oe);
+  const ob=11*(1-oe);
+  ctx.save();
+  ctx.translate(stage.width/2, stage.height/2);
+  ctx.scale(zoom,zoom);
+  if(ob>0.05) ctx.filter=`blur(${(ob*S).toFixed(2)}px)`;
+  ctx.drawImage(scene, -stage.width/2, -stage.height/2);
+  ctx.restore();
+  ctx.filter='none';
+
+  // 结尾：淡出到黑
+  const fp=clamp((t-23.76)/0.44,0,1);
+  const fa=fp*fp*(3-2*fp);
+  if(fa>0.001){ ctx.fillStyle=`rgba(0,0,0,${fa})`; ctx.fillRect(0,0,stage.width,stage.height); }
+
+  if(showGuides) drawGuides(ctx,t);
+}
+
+/* ---------- 播放控制 ---------- */
+const audio=new Audio('audio.m4a'); audio.preload='auto';
+const origVideo=document.getElementById('origVideo');
+const phone=document.getElementById('phone');
+const playBtn=document.getElementById('playBtn');
+const seekEl=document.getElementById('seek');
+const tCur=document.getElementById('tCur');
+const playhead=document.getElementById('playhead');
+let playing=false, speed=1, curT=0, useAudioClock=false, rafId=null, lastWall=0;
+
+function fmt(s){ const m=Math.floor(s/60), r=(s-m*60); return m+':'+(r<10?'0':'')+r.toFixed(2); }
+function updateUI(t){
+  tCur.textContent=fmt(t);
+  seekEl.value=t;
+  playhead.style.left=(t/DUR*100)+'%';
+}
+function setTime(t,keepVideo){
+  curT=clamp(t,0,DUR);
+  render(curT);
+  updateUI(curT);
+  if(phone.classList.contains('orig') && !origVideo.paused){
+    if(Math.abs(origVideo.currentTime-curT)>0.08) origVideo.currentTime=Math.min(curT,origVideo.duration||DUR);
+  }
+}
+
+function loop(now){
+  if(!playing) return;
+  if(useAudioClock && !audio.paused){
+    curT=audio.currentTime;
+  }else{
+    const dt=(now-lastWall)/1000*speed;
+    curT+=dt;
+    lastWall=now;
+    if(curT>=DUR){ curT=DUR; stopPlayback(true); return; }
+  }
+  if(phone.classList.contains('orig') && origVideo.readyState>=1){
+    const vd=(origVideo.duration||DUR)-0.03;
+    if(Math.abs(origVideo.currentTime-curT)>0.18){
+      origVideo.currentTime=Math.min(Math.max(curT,0),vd);
+    }
+    if(origVideo.paused && playing) origVideo.play().catch(()=>{});
+  }
+  render(curT); updateUI(curT);
+  rafId=requestAnimationFrame(loop);
+}
+function startPlayback(){
+  if(curT>=DUR-0.02) curT=0;
+  playing=true; playBtn.textContent='❚❚';
+  lastWall=performance.now();
+  try{
+    audio.currentTime=curT;
+    audio.playbackRate=speed;
+    const pm=audio.play();
+    if(pm&&pm.then){
+      pm.then(()=>{ useAudioClock=true; }).catch(()=>{ useAudioClock=false; });
+    }else useAudioClock=true;
+  }catch(e){ useAudioClock=false; }
+  if(phone.classList.contains('orig')){
+    origVideo.currentTime=curT; origVideo.play().catch(()=>{});
+  }
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(loop);
+}
+function stopPlayback(ended){
+  playing=false; playBtn.textContent='▶';
+  cancelAnimationFrame(rafId);
+  try{ audio.pause(); }catch(e){}
+  if(ended){ curT = 0; setTimeout(()=>{ if(!playing){ render(0); updateUI(0);} }, 900); }
+}
+playBtn.addEventListener('click',()=>{ playing ? stopPlayback(false) : startPlayback(); });
+document.getElementById('btnReplay').addEventListener('click',()=>{
+  if(playing) stopPlayback(false);
+  audio.currentTime=0; origVideo.currentTime=0;
+  setTime(0); startPlayback();
+});
+seekEl.addEventListener('input',()=>{
+  curT=parseFloat(seekEl.value);
+  try{ audio.currentTime=curT; }catch(e){}
+  origVideo.currentTime=Math.min(curT,origVideo.duration||DUR);
+  render(curT); updateUI(curT);
+});
+document.querySelectorAll('#speedSeg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#speedSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); speed=parseFloat(b.dataset.v);
+    audio.playbackRate=speed;
+    origVideo.playbackRate=speed;
+  });
+});
+document.querySelectorAll('[data-t]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    setTime(parseFloat(b.dataset.t));
+    try{ audio.currentTime=curT; }catch(e){}
+    origVideo.currentTime=curT;
+  });
+});
+document.getElementById('btnGuides').addEventListener('click',e=>{
+  showGuides=!showGuides; e.currentTarget.classList.toggle('on',showGuides);
+  render(curT);
+});
+document.getElementById('btnOrig').addEventListener('click',e=>{
+  const on=phone.classList.toggle('orig');
+  e.currentTarget.classList.toggle('on',on);
+  if(on){ useAudioClock=true; if(!playing) origVideo.currentTime=curT; }
+  else { useAudioClock=false; }
+});
+origVideo.addEventListener('ended',()=>{ if(playing) stopPlayback(true); });
+audio.addEventListener('ended',()=>{ if(playing) stopPlayback(true); });
+
+/* 时间轴：歌词分段 + 闪白标记 */
+(function buildTimeline(){
+  const tl=document.getElementById('tl'), ph=document.getElementById('playhead');
+  const colors=['rgba(255,207,143,.13)','rgba(160,200,255,.09)','rgba(255,170,170,.09)','rgba(170,240,200,.09)'];
+  for(let i=0;i<LINES.length;i++){
+    const a=SWITCH[i], b=(i+1<SWITCH.length?SWITCH[i+1]:DUR);
+    const d=document.createElement('div');
+    d.className='seg-item';
+    d.style.left=(a/DUR*100)+'%'; d.style.width=((b-a)/DUR*100)+'%';
+    d.style.background=colors[i%colors.length];
+    d.textContent=LINES[i];
+    d.title=`${a.toFixed(2)}s – ${b.toFixed(2)}s  ${LINES[i]}`;
+    tl.insertBefore(d,ph);
+  }
+  [FLASH1,FLASH2].filter(k=>k&&k.length).map(k=>k.reduce((a,b)=>b[1]>a[1]?b:a)[0]).forEach(t=>{
+    const f=document.createElement('div'); f.className='flash';
+    f.style.left=(t/DUR*100)+'%'; tl.insertBefore(f,ph);
+  });
+  tl.addEventListener('click',ev=>{
+    const r=tl.getBoundingClientRect();
+    const t=clamp((ev.clientX-r.left)/r.width,0,1)*DUR;
+    setTime(t); try{ audio.currentTime=t; }catch(e){}
+    origVideo.currentTime=t;
+  });
+})();
+
+/* ---------- 启动 ---------- */
+async function boot(){
+  try{
+    const f1=new FontFace(CFG.FONT_FAMILY,'url('+CFG.FONT_PATH+')');
+    await f1.load(); document.fonts.add(f1);
+  }catch(e){ console.warn('font load fail',e); }
+  try{
+    const f2=new FontFace('DouyinSans','url(fonts/DouyinSansBold.ttf)');
+    await f2.load(); document.fonts.add(f2);
+  }catch(e){ console.warn('DouyinSans load fail',e); }
+  const isRender=new URLSearchParams(location.search).has('render');
+  if(isRender) document.body.classList.add('render');
+  curT=1.0; render(curT); updateUI(curT);
+  window.__seek=(t)=>{ curT=t; render(t); };
+  window.__ready=true;
+}
+boot();
+</script>
+</body>
+</html>

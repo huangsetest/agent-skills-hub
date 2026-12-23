@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "my-tools": {
+      "url": "https://your-domain.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_BEARER_TOKEN}"
+      }
+    }
+  }
+}
