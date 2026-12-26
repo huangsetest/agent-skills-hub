@@ -1,0 +1,17 @@
+outputs/
+*.log
+.env
+.env.*
+*.key
+*pem
+cookies*
+*cookie*
+token*
+*token*
+*.png
+*.jpg
+*.webp
+*.wav
+*.mp3
+__pycache__/
+*.pyc
