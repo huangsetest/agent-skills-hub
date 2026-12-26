@@ -1,6 +1,7 @@
 ---
-name: google-cloud-setup
+name: Google Cloud Setup Skill
 description: Google Cloud Setup Skill：不安装任何 MCP，直接用 gcloud CLI 操作 Google Cloud。覆盖检查/安装 gcloud、无浏览器 OAuth 登录并安全转交授权码、列出并选择项目、describe 验证，以及只读/变更操作的分级审批、费用提示、凭据保护和报错原样返回规则。用户要求操作 GCP、gcloud、Google Cloud 项目、GCE、GCS、Cloud Run、IAM、启用 API 或结算时使用。
+agent_created: true
 ---
 
 # Google Cloud Setup Skill
