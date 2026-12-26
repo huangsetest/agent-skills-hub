@@ -1,9 +1,10 @@
 ---
 name: google-browser
-description: 在 WorkBuddy 沙箱里启动一个持久化浏览器，复用用户本人的 Google 和 Outlook（Microsoft）登录态。当用户提到无头浏览器、登录 Google、登录 Outlook 或微软邮箱、保持登录、用我的谷歌账号打开网页、Gmail/Drive 网页操作时使用。
+title: Google and Outlook Environment Setup
+description: Google and Outlook Environment Setup —— 在 WorkBuddy 沙箱里启动一个持久化浏览器，复用用户本人的 Google 和 Outlook（Microsoft）登录态。当用户提到无头浏览器、登录 Google、登录 Outlook 或微软邮箱、保持登录、用我的谷歌账号打开网页、Gmail/Drive 网页操作时使用。
 ---
 
-# Google / Outlook 持久登录浏览器
+# Google and Outlook Environment Setup
 
 脚本：`scripts/gb.sh`（在本 skill 目录下执行 `bash scripts/gb.sh <命令>`）
 
